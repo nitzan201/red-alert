@@ -1,7 +1,4 @@
-import { Terrain } from "cesium";
-
 export const viewerPram = {
-  terrain: Terrain.fromWorldTerrain(),
   baseLayerPicker: false,
   requestRenderMode: true,
   animation: false, // Disables the animation widget
@@ -15,3 +12,15 @@ export const viewerPram = {
   timeline: false, // Disables the timeline
   navigationHelpButton: false, // Disables the navigation help button
 };
+
+/** A part of the map that failed while the viewer itself stays up. */
+export type MapFailure = "token" | "imagery" | "terrain";
+
+export const MAP_FAILURE_MESSAGES: Record<MapFailure, string> = {
+  token: "Cesium rejected the token",
+  imagery: "Map imagery failed to load",
+  terrain: "Map terrain failed to load",
+};
+
+export const TOKEN_MISSING_MESSAGE = "Cesium token missing";
+export const VIEWER_FAILED_MESSAGE = "Map viewer failed to start";

@@ -30,8 +30,8 @@ export const useRedAlert = () => {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const fetchAndDisplayAlerts = useCallback(async () => {
+    // Without a viewer the list is still updated; only the map drawing is skipped
     const viewer = viewerInstance.current;
-    if (!viewer) return;
 
     try {
       const data = await redAlertRef.current.alarmCites();
@@ -40,7 +40,7 @@ export const useRedAlert = () => {
 
       setAlertsData((prev) =>
         pushToFixedArray(data, [...prev], (remove) => {
-          if (!remove) return;
+          if (!remove || !viewer) return;
           viewer.entities.removeById(remove?.id);
           viewer.dataSources.remove(
             viewer.dataSources.getByName(remove.id)?.[0]
@@ -48,6 +48,7 @@ export const useRedAlert = () => {
         })
       );
 
+      if (!viewer) return;
       createPolygon(viewer, data);
       createPoints(viewer, data);
     } catch (error) {
@@ -56,7 +57,7 @@ export const useRedAlert = () => {
   }, [alertsData, viewerInstance]);
 
   useEffect(() => {
-    if (!activeLoop || !viewerInstance.current) return;
+    if (!activeLoop) return;
 
     fetchAndDisplayAlerts();
 
@@ -67,7 +68,7 @@ export const useRedAlert = () => {
         clearInterval(intervalRef.current);
       }
     };
-  }, [activeLoop, fetchAndDisplayAlerts, viewerInstance]);
+  }, [activeLoop, fetchAndDisplayAlerts]);
 
   const toggleEntityVisibility = (
     id: string,
